@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Department Lab Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2744;
+    --navy-mid: #243257;
+    --navy-light: #2e3f6e;
+    --gold: #c8a84b;
+    --gold-light: #e6c97a;
+    --gold-pale: #f9f3e3;
+    --cream: #f7f5f0;
+    --white: #ffffff;
+    --gray-100: #f4f3ef;
+    --gray-200: #e8e6e1;
+    --gray-300: #d0cec8;
+    --gray-500: #8b8880;
+    --gray-700: #4a4844;
+    --gray-900: #1e1c1a;
+    --text: #1e1c1a;
+    --text-muted: #6b6860;
+    --border: #dbd9d4;
+    --success: #2d6a4f;
+    --success-bg: #e8f5ee;
+    --warning: #7d5a00;
+    --warning-bg: #fef8e7;
+    --danger: #8b2020;
+    --danger-bg: #fdf0f0;
+    --shadow-sm: 0 1px 3px rgba(26,39,68,0.08);
+    --shadow-md: 0 4px 16px rgba(26,39,68,0.1);
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    color: white;
+    padding: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 32px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .header-logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'EB Garamond', serif;
+    font-size: 20px; font-weight: 600;
+    color: var(--navy);
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-family: 'EB Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.02em;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.85);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.14); }
+  .btn-primary {
+    background: var(--navy);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-outline {
+    background: white;
+    color: var(--navy);
+    border: 1.5px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--navy); }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 32px;
+  }
+  .nav-tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.85); }
+  .nav-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* ── MAIN LAYOUT ── */
+  main { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    font-family: 'EB Garamond', serif;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .stat-card.accent { border-left: 3px solid var(--gold); }
+
+  /* ── PANEL ── */
+  .panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--gray-100);
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-title-icon {
+    width: 22px; height: 22px;
+    background: var(--navy);
+    border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold);
+    font-size: 11px;
+  }
+
+  /* ── FILTERS ── */
+  .filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-500);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 12px 8px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    color: var(--text);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--navy); }
+
+  select.filter-select {
+    padding: 8px 28px 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%238b8880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+    appearance: none;
+    cursor: pointer;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    min-width: 140px;
+  }
+  select.filter-select:focus { border-color: var(--navy); }
+
+  .filter-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--gray-100);
+    min-height: 40px;
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--navy);
+    color: white;
+    cursor: pointer;
+    user-select: none;
+  }
+  .filter-chip.active { background: var(--navy); color: white; }
+  .filter-chip:not(.active) { background: white; color: var(--text-muted); border: 1px solid var(--border); }
+  .filter-chip:not(.active):hover { border-color: var(--navy); color: var(--navy); }
+  .filter-label { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead tr {
+    background: var(--gray-100);
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  th:hover { color: var(--navy); }
+  th .sort-icon { margin-left: 4px; opacity: 0.4; }
+  th.sorted .sort-icon { opacity: 1; color: var(--gold); }
+  tbody tr {
+    border-bottom: 1px solid var(--gray-200);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: var(--gold-pale); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 11px 16px; vertical-align: middle; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-lab { background: #e8edf7; color: #1a3a7a; }
+  .badge-type { background: var(--gold-pale); color: #7a5a00; border: 1px solid #e6d8a0; }
+  .qty-cell { font-weight: 600; color: var(--navy); font-size: 14px; }
+  .qty-cell.low { color: var(--danger); }
+  .qty-cell.ok { color: var(--success); }
+  .cost-cell { color: var(--text-muted); font-size: 12px; }
+  .date-cell { color: var(--text-muted); font-size: 12px; }
+  .name-cell { font-weight: 500; color: var(--gray-900); }
+
+  /* Empty / no results */
+  .empty-state {
+    text-align: center;
+    padding: 56px 24px;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 15px; color: var(--text); margin-bottom: 6px; }
+
+  /* ── PAGINATION ── */
+  .table-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--gray-100);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .pagination { display: flex; gap: 4px; }
+  .page-btn {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 5px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.1s;
+  }
+  .page-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .page-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+
+  /* ── UPLOAD SECTION ── */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--gold);
+    background: var(--gold-pale);
+  }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-title { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+  .upload-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* ── SECTION TABS (page view switching) ── */
+  .page-section { display: none; }
+  .page-section.active { display: block; }
+
+  /* ── ANALYTICS EMBED ── */
+  .looker-embed-placeholder {
+    background: var(--gray-100);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 40px 32px;
+    text-align: center;
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .looker-embed-frame {
+    width: 100%; border: none;
+    border-radius: var(--radius-lg);
+    min-height: 600px;
+    display: block;
+  }
+
+  /* Instructions steps */
+  .steps { list-style: none; text-align: left; margin: 0; max-width: 520px; }
+  .steps li {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .step-num {
+    width: 24px; height: 24px; flex-shrink: 0;
+    background: var(--navy);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+  .step-text code {
+    background: var(--gray-200);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: monospace;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: var(--radius-lg);
+    width: 100%; max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--gray-100);
+  }
+  .modal-header h3 { font-size: 15px; font-weight: 600; color: var(--navy); font-family: 'EB Garamond', serif; }
+  .modal-close { cursor: pointer; font-size: 18px; color: var(--text-muted); background: none; border: none; line-height: 1; }
+  .modal-body { padding: 22px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .form-input {
+    width: 100%; padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    color: var(--text); background: white;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: var(--navy); }
+  select.form-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%238b8880' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 28px; cursor: pointer; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); background: var(--gray-100); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    main { padding: 16px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .header-top { padding: 12px 16px; }
+    .nav-tabs { padding: 0 16px; }
+  }
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: 1fr; }
+    .header-actions .btn span { display: none; }
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+    background: var(--navy); color: white;
+    padding: 12px 20px; border-radius: var(--radius);
+    font-size: 13px; font-family: 'DM Sans', sans-serif;
+    box-shadow: var(--shadow-md);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Grid layout for inventory+upload section */
+  .two-col { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; }
+  @media(max-width:900px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="header-logo">Σ</div>
+      <div class="header-text">
+        <h1>Department Lab Inventory</h1>
+        <p>Electronics &amp; Instrumentation Labs · Academic Session 2024–25</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" onclick="openModal()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Add Component</span>
+      </button>
+      <button class="btn btn-gold" onclick="exportCSV()">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v7M3 5.5l3.5 3.5L10 5.5M1 10.5h11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('inventory', this)">Inventory</button>
+    <button class="nav-tab" onclick="switchTab('analytics', this)">Analytics Report</button>
+    <button class="nav-tab" onclick="switchTab('upload', this)">Upload Data</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ── INVENTORY SECTION ── -->
+  <div id="tab-inventory" class="page-section active">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card accent">
+        <div class="stat-label">Total Components</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-sub">across all labs</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Total Quantity</div>
+        <div class="stat-value" id="stat-qty">0</div>
+        <div class="stat-sub">units in inventory</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Labs Tracked</div>
+        <div class="stat-value" id="stat-labs">0</div>
+        <div class="stat-sub">active labs</div>
+      </div>
+      <div class="stat-card accent">
+        <div class="stat-label">Total Value</div>
+        <div class="stat-value" id="stat-value">₹0</div>
+        <div class="stat-sub">estimated cost</div>
+      </div>
+    </div>
+
+    <!-- Main inventory table -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-icon">☰</div>
+          Component List
+        </div>
+        <div style="font-size:12px;color:var(--text-muted)" id="result-count">Loading…</div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-bar">
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input type="text" class="search-input" placeholder="Search component name…" id="search-input" oninput="applyFilters()">
+        </div>
+        <select class="filter-select" id="filter-type" onchange="applyFilters()">
+          <option value="">All Component Types</option>
+        </select>
+        <select class="filter-select" id="filter-lab" onchange="applyFilters()">
+          <option value="">All Labs</option>
+        </select>
+        <button class="btn btn-outline" style="font-size:12px;padding:7px 12px" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <!-- Lab quick-filter chips -->
+      <div class="filter-chip-row" id="lab-chips">
+        <span class="filter-label">Lab:</span>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrap">
+        <table id="inventory-table">
+          <thead>
+            <tr>
+              <th onclick="sortBy('name')">Component Name <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('type')">Type <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('lab')">Lab <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('qty')">Quantity <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('cost')">Unit Cost <span class="sort-icon">↕</span></th>
+              <th onclick="sortBy('date')">Purchase Date <span class="sort-icon">↕</span></th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div id="empty-state" class="empty-state" style="display:none">
+          <div class="empty-icon">🔍</div>
+          <h3>No components found</h3>
+          <p>Try adjusting your filters or <a href="#" onclick="clearFilters();return false;" style="color:var(--navy)">clear all filters</a></p>
+        </div>
+      </div>
+
+      <div class="table-footer">
+        <span id="page-info">Showing 0 results</span>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ANALYTICS SECTION ── -->
+  <div id="tab-analytics" class="page-section">
+
+    <!-- Mini stats row -->
+    <div class="stats-row" style="margin-bottom:18px">
+      <div class="stat-card">
+        <div class="stat-label">Most Stocked Type</div>
+        <div class="stat-value" id="a-top-type" style="font-size:18px">—</div>
+        <div class="stat-sub" id="a-top-type-qty"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Largest Lab</div>
+        <div class="stat-value" id="a-top-lab" style="font-size:18px">—</div>
+        <div class="stat-sub" id="a-top-lab-qty"></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Low Stock Items</div>
+        <div class="stat-value" id="a-low-stock" style="color:var(--danger)">0</div>
+        <div class="stat-sub">qty &lt; 5 units</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Unit Cost</div>
+        <div class="stat-value" id="a-avg-cost" style="font-size:18px">₹0</div>
+        <div class="stat-sub">across all items</div>
+      </div>
+    </div>
+
+    <!-- Looker URL config panel -->
+    <div class="panel" style="margin-bottom:18px">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-icon" style="font-size:13px">⚙</div>
+          Looker Studio — Report Settings
+        </div>
+        <span id="looker-status-badge" style="font-size:11px;padding:3px 10px;border-radius:100px;background:var(--gray-200);color:var(--text-muted);font-weight:500">Not connected</span>
+      </div>
+      <div style="padding:18px 20px">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Paste your Looker Studio embed URL below. It will be saved and the report will load automatically every time you open this page.</p>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" id="looker-url-input" class="form-input" placeholder="https://lookerstudio.google.com/embed/reporting/…" style="flex:1;font-size:12px">
+          <button class="btn btn-gold" onclick="saveLookerURL()" style="white-space:nowrap">Save &amp; Load</button>
+          <button class="btn btn-outline" onclick="clearLookerURL()" style="font-size:12px;white-space:nowrap">Clear</button>
+        </div>
+        <div style="margin-top:14px;padding:14px;background:var(--gray-100);border-radius:var(--radius);font-size:12px;color:var(--text-muted);line-height:1.9">
+          <strong style="color:var(--navy);display:block;margin-bottom:6px">How to get the embed URL from Looker Studio:</strong>
+          <span style="display:block">1. Open your Looker Studio report</span>
+          <span style="display:block">2. Click <strong style="color:var(--text)">Share</strong> (top right) → <strong style="color:var(--text)">Embed report</strong></span>
+          <span style="display:block">3. Toggle <strong style="color:var(--text)">Enable embedding</strong> to ON</span>
+          <span style="display:block">4. Copy the URL inside <code style="background:var(--gray-200);padding:1px 5px;border-radius:3px">src="…"</code> from the iframe code</span>
+          <span style="display:block">5. Paste it above and click <strong style="color:var(--text)">Save &amp; Load</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Looker embed area -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-icon">📊</div>
+          Live Analytics Dashboard
+        </div>
+        <button class="btn btn-outline" style="font-size:12px;padding:6px 12px" onclick="reloadLooker()">↻ Refresh</button>
+      </div>
+      <div id="looker-container" style="padding:0">
+        <div class="looker-embed-placeholder" id="looker-placeholder">
+          <div style="font-size:48px;margin-bottom:16px;opacity:0.4">📊</div>
+          <h2 style="font-family:'EB Garamond',serif;font-size:20px;color:var(--navy);margin-bottom:8px">No report connected yet</h2>
+          <p style="font-size:13px;color:var(--text-muted);max-width:420px">Paste your Looker Studio embed URL in the settings panel above, then click <strong>Save &amp; Load</strong>.</p>
+        </div>
+        <iframe class="looker-embed-frame" id="looker-frame" style="display:none" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── UPLOAD SECTION ── -->
+  <div id="tab-upload" class="page-section">
+
+    <!-- Google Sheets live sync panel -->
+    <div class="panel" style="margin-bottom:18px">
+      <div class="panel-header">
+        <div class="panel-title">
+          <div class="panel-title-icon" style="font-size:13px">G</div>
+          Google Sheets — Live Sync
+        </div>
+        <span id="gsheet-status-badge" style="font-size:11px;padding:3px 10px;border-radius:100px;background:var(--gray-200);color:var(--text-muted);font-weight:500">Not connected</span>
+      </div>
+      <div style="padding:18px 20px">
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Connect your Google Sheet so the inventory loads live from the cloud every time you open the page — no file upload needed.</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+          <input type="text" id="gsheet-url-input" class="form-input" placeholder="Paste your Google Sheets published CSV URL here…" style="flex:1;font-size:12px">
+          <button class="btn btn-gold" onclick="saveGSheetURL()" style="white-space:nowrap">Connect &amp; Sync</button>
+          <button class="btn btn-outline" onclick="clearGSheetURL()" style="font-size:12px;white-space:nowrap">Disconnect</button>
+        </div>
+        <div id="gsheet-sync-status" style="display:none;font-size:12px;color:var(--success);margin-bottom:10px">✓ Connected — data loaded from Google Sheets</div>
+        <div id="cors-help" style="display:none;margin-top:10px;padding:12px 14px;background:var(--warning-bg);border:0.5px solid var(--border);border-radius:var(--radius);font-size:12px;color:var(--warning);line-height:1.8">
+          <strong>All proxies failed.</strong> This usually means your internet is blocking external proxy services.<br>
+          <strong>Workaround:</strong> Use the <strong>Upload Excel/CSV</strong> section below — download the CSV file that appeared on your Desktop and upload it directly. Your data will load instantly.
+        </div>
+        <div style="padding:14px;background:var(--gray-100);border-radius:var(--radius);font-size:12px;color:var(--text-muted);line-height:1.9">
+          <strong style="color:var(--navy);display:block;margin-bottom:6px">How to get your Google Sheets CSV URL:</strong>
+          <span style="display:block">1. Open your Google Sheet with the inventory data</span>
+          <span style="display:block">2. Click <strong style="color:var(--text)">File</strong> → <strong style="color:var(--text)">Share</strong> → <strong style="color:var(--text)">Publish to web</strong></span>
+          <span style="display:block">3. Set the first dropdown to your sheet name, second dropdown to <strong style="color:var(--text)">Comma-separated values (.csv)</strong></span>
+          <span style="display:block">4. Click <strong style="color:var(--text)">Publish</strong> → copy the URL it gives you</span>
+          <span style="display:block">5. Paste it above → click <strong style="color:var(--text)">Connect &amp; Sync</strong></span>
+          <span style="display:block" style="margin-top:4px">The URL looks like: <code style="background:var(--gray-200);padding:1px 5px;border-radius:3px">https://docs.google.com/spreadsheets/d/…/pub?output=csv</code></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-icon">↑</div>
+              Upload Excel / CSV Sheet
+            </div>
+          </div>
+          <div style="padding:20px">
+            <div class="upload-zone" id="upload-zone">
+              <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileUpload(event)" id="file-input">
+              <div class="upload-icon">📂</div>
+              <div class="upload-title">Drop your file here or click to browse</div>
+              <div class="upload-sub">Supports .xlsx, .xls, .csv · Max 10 MB</div>
+            </div>
+
+            <div style="margin-top:20px">
+              <h4 style="font-size:13px;font-weight:600;color:var(--navy);margin-bottom:10px">Required Column Headers</h4>
+              <table style="width:100%;font-size:12px;border-collapse:collapse">
+                <thead>
+                  <tr style="background:var(--gray-100)">
+                    <th style="padding:7px 10px;text-align:left;font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase">Column</th>
+                    <th style="padding:7px 10px;text-align:left;font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase">Format</th>
+                    <th style="padding:7px 10px;text-align:left;font-size:11px;font-weight:600;color:var(--text-muted);letter-spacing:0.05em;text-transform:uppercase">Example</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:500">name</td><td style="padding:7px 10px;color:var(--text-muted)">Text</td><td style="padding:7px 10px;color:var(--text-muted)">Arduino Uno</td></tr>
+                  <tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:500">type</td><td style="padding:7px 10px;color:var(--text-muted)">Text</td><td style="padding:7px 10px;color:var(--text-muted)">Microcontroller</td></tr>
+                  <tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:500">lab</td><td style="padding:7px 10px;color:var(--text-muted)">Text</td><td style="padding:7px 10px;color:var(--text-muted)">Lab 1 – Electronics</td></tr>
+                  <tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:500">qty</td><td style="padding:7px 10px;color:var(--text-muted)">Number</td><td style="padding:7px 10px;color:var(--text-muted)">24</td></tr>
+                  <tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:500">cost</td><td style="padding:7px 10px;color:var(--text-muted)">Number (₹)</td><td style="padding:7px 10px;color:var(--text-muted)">550</td></tr>
+                  <tr style="border-top:1px solid var(--border)"><td style="padding:7px 10px;font-weight:500">date</td><td style="padding:7px 10px;color:var(--text-muted)">DD/MM/YYYY</td><td style="padding:7px 10px;color:var(--text-muted)">12/08/2023</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top:16px">
+              <button class="btn btn-outline" onclick="downloadTemplate()" style="font-size:12px">
+                ↓ Download Template CSV
+              </button>
+            </div>
+
+            <div id="upload-preview" style="display:none;margin-top:20px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+                <span style="font-size:13px;font-weight:600;color:var(--success)">✓ File parsed successfully</span>
+                <span class="badge badge-lab" id="upload-count"></span>
+              </div>
+              <button class="btn btn-gold" onclick="applyUploadedData()">Apply to Inventory</button>
+              <button class="btn btn-outline" style="margin-left:8px;font-size:12px" onclick="cancelUpload()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-icon">?</div>
+              Tips
+            </div>
+          </div>
+          <div style="padding:16px;font-size:13px;color:var(--text-muted);line-height:1.8">
+            <p style="margin-bottom:10px">• Column names are <strong style="color:var(--text)">case-insensitive</strong> — <code style="background:var(--gray-200);padding:1px 5px;border-radius:3px">Name</code> and <code style="background:var(--gray-200);padding:1px 5px;border-radius:3px">name</code> both work.</p>
+            <p style="margin-bottom:10px">• Uploading a new file <strong style="color:var(--text)">replaces</strong> the existing inventory list.</p>
+            <p style="margin-bottom:10px">• After uploading, your Looker Studio report will update automatically if it is connected to the same Google Sheet.</p>
+            <p>• Keep the spreadsheet in <strong style="color:var(--text)">Google Sheets</strong> and publish it for Looker Studio integration.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <div class="panel-title-icon">★</div>
+              Quick Add
+            </div>
+          </div>
+          <div style="padding:16px">
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">Add a single component without uploading a file.</p>
+            <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="openModal()">
+              + Add Single Component
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD COMPONENT MODAL -->
+<div class="modal-overlay" id="add-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Component</h3>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Component Name *</label>
+        <input type="text" class="form-input" id="f-name" placeholder="e.g. Arduino Uno">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Component Type *</label>
+          <input type="text" class="form-input" id="f-type" placeholder="e.g. Microcontroller" list="type-datalist">
+          <datalist id="type-datalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Lab *</label>
+          <input type="text" class="form-input" id="f-lab" placeholder="e.g. Lab 1" list="lab-datalist">
+          <datalist id="lab-datalist"></datalist>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Quantity</label>
+          <input type="number" class="form-input" id="f-qty" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unit Cost (₹)</label>
+          <input type="number" class="form-input" id="f-cost" placeholder="0" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Purchase Date</label>
+          <input type="date" class="form-input" id="f-date">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="addComponent()">Add Component</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- SheetJS for Excel parsing -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+// ── INITIAL DATA ──────────────────────────────────────────────────────────
+let allData = [
+  { id:1, name:'Arduino Uno R3', type:'Microcontroller', lab:'Lab 1 – Electronics', qty:24, cost:550, date:'12/08/2023' },
+  { id:2, name:'Raspberry Pi 4', type:'Single Board Computer', lab:'Lab 1 – Electronics', qty:10, cost:3800, date:'05/01/2024' },
+  { id:3, name:'Breadboard (830-tie)', type:'Prototyping', lab:'Lab 1 – Electronics', qty:40, cost:90, date:'10/03/2023' },
+  { id:4, name:'Resistor Kit (1/4W)', type:'Passive Component', lab:'Lab 1 – Electronics', qty:500, cost:2, date:'10/03/2023' },
+  { id:5, name:'Capacitor 100µF', type:'Passive Component', lab:'Lab 1 – Electronics', qty:120, cost:5, date:'15/04/2023' },
+  { id:6, name:'NPN Transistor BC547', type:'Semiconductor', lab:'Lab 2 – Embedded', qty:80, cost:8, date:'20/05/2023' },
+  { id:7, name:'ESP32 Dev Board', type:'Microcontroller', lab:'Lab 2 – Embedded', qty:15, cost:950, date:'02/09/2023' },
+  { id:8, name:'DHT22 Temp Sensor', type:'Sensor', lab:'Lab 2 – Embedded', qty:12, cost:250, date:'18/11/2023' },
+  { id:9, name:'Ultrasonic HC-SR04', type:'Sensor', lab:'Lab 2 – Embedded', qty:18, cost:180, date:'18/11/2023' },
+  { id:10, name:'IR Sensor Module', type:'Sensor', lab:'Lab 2 – Embedded', qty:20, cost:120, date:'30/06/2023' },
+  { id:11, name:'L298N Motor Driver', type:'Driver IC', lab:'Lab 3 – Robotics', qty:8, cost:320, date:'14/02/2024' },
+  { id:12, name:'Servo Motor SG90', type:'Actuator', lab:'Lab 3 – Robotics', qty:22, cost:190, date:'14/02/2024' },
+  { id:13, name:'DC Gear Motor 12V', type:'Actuator', lab:'Lab 3 – Robotics', qty:12, cost:420, date:'20/07/2023' },
+  { id:14, name:'LiPo Battery 2200mAh', type:'Power', lab:'Lab 3 – Robotics', qty:6, cost:1100, date:'01/12/2023' },
+  { id:15, name:'Jumper Wire Set M-F', type:'Prototyping', lab:'Lab 3 – Robotics', qty:50, cost:60, date:'10/03/2023' },
+  { id:16, name:'Op-Amp LM741', type:'Analog IC', lab:'Lab 4 – Signal Processing', qty:35, cost:28, date:'05/07/2023' },
+  { id:17, name:'Function Generator Module', type:'Instrument', lab:'Lab 4 – Signal Processing', qty:4, cost:4500, date:'22/08/2023' },
+  { id:18, name:'CRO Probe (BNC)', type:'Instrument', lab:'Lab 4 – Signal Processing', qty:8, cost:800, date:'22/08/2023' },
+  { id:19, name:'7-Segment Display', type:'Display', lab:'Lab 4 – Signal Processing', qty:30, cost:40, date:'15/10/2023' },
+  { id:20, name:'16×2 LCD Module', type:'Display', lab:'Lab 1 – Electronics', qty:16, cost:150, date:'15/10/2023' },
+  { id:21, name:'OLED 0.96" I2C', type:'Display', lab:'Lab 2 – Embedded', qty:7, cost:220, date:'03/01/2024' },
+  { id:22, name:'Stepper Motor 28BYJ', type:'Actuator', lab:'Lab 3 – Robotics', qty:10, cost:280, date:'18/03/2024' },
+  { id:23, name:'Zener Diode 5.1V', type:'Semiconductor', lab:'Lab 1 – Electronics', qty:60, cost:4, date:'05/05/2023' },
+  { id:24, name:'555 Timer IC', type:'Analog IC', lab:'Lab 4 – Signal Processing', qty:45, cost:18, date:'05/05/2023' },
+  { id:25, name:'Relay Module 5V', type:'Actuator', lab:'Lab 2 – Embedded', qty:14, cost:95, date:'10/09/2023' },
+];
+let nextId = 26;
+let sortKey = 'name', sortAsc = true;
+let activeChip = '';
+let filteredData = [];
+let pendingUpload = null;
+let currentPage = 1;
+const PAGE_SIZE = 12;
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+window.onload = () => {
+  initGSheet();
+  buildFilters();
+  applyFilters();
+  updateStats();
+  initLooker();
+};
+
+function buildFilters() {
+  const types = [...new Set(allData.map(d => d.type))].sort();
+  const labs  = [...new Set(allData.map(d => d.lab))].sort();
+
+  const fType = document.getElementById('filter-type');
+  fType.innerHTML = '<option value="">All Component Types</option>' +
+    types.map(t => `<option value="${t}">${t}</option>`).join('');
+
+  const fLab = document.getElementById('filter-lab');
+  fLab.innerHTML = '<option value="">All Labs</option>' +
+    labs.map(l => `<option value="${l}">${l}</option>`).join('');
+
+  // Chips
+  const chipsEl = document.getElementById('lab-chips');
+  chipsEl.innerHTML = '<span class="filter-label">Lab:</span>' +
+    labs.map(l => `<span class="filter-chip${activeChip===l?' active':''}" onclick="toggleChip('${l}')">${l.split('–')[0].trim()}</span>`).join('');
+
+  // Datalists
+  document.getElementById('type-datalist').innerHTML = types.map(t=>`<option value="${t}">`).join('');
+  document.getElementById('lab-datalist').innerHTML  = labs.map(l=>`<option value="${l}">`).join('');
+}
+
+function toggleChip(lab) {
+  activeChip = (activeChip === lab) ? '' : lab;
+  document.getElementById('filter-lab').value = activeChip;
+  buildFilters();
+  applyFilters();
+}
+
+function applyFilters() {
+  const q    = document.getElementById('search-input').value.toLowerCase().trim();
+  const type = document.getElementById('filter-type').value;
+  const lab  = document.getElementById('filter-lab').value;
+
+  filteredData = allData.filter(d => {
+    const matchQ    = !q    || d.name.toLowerCase().includes(q) || d.type.toLowerCase().includes(q);
+    const matchType = !type || d.type === type;
+    const matchLab  = !lab  || d.lab  === lab;
+    return matchQ && matchType && matchLab;
+  });
+
+  // Sort
+  filteredData.sort((a, b) => {
+    let va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') va = va.toLowerCase();
+    if (typeof vb === 'string') vb = vb.toLowerCase();
+    if (va < vb) return sortAsc ? -1 : 1;
+    if (va > vb) return sortAsc ? 1 : -1;
+    return 0;
+  });
+
+  currentPage = 1;
+  renderTable();
+}
+
+function renderTable() {
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const end   = start + PAGE_SIZE;
+  const page  = filteredData.slice(start, end);
+
+  const tbody = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+  document.getElementById('result-count').textContent =
+    filteredData.length + ' result' + (filteredData.length === 1 ? '' : 's');
+
+  if (filteredData.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    tbody.innerHTML = page.map(d => {
+      const qClass = d.qty < 5 ? 'low' : (d.qty > 20 ? 'ok' : '');
+      const dateStr = d.date || '—';
+      const costStr = d.cost ? '₹' + d.cost.toLocaleString('en-IN') : '—';
+      return `<tr>
+        <td class="name-cell">${escHtml(d.name)}</td>
+        <td><span class="badge badge-type">${escHtml(d.type)}</span></td>
+        <td><span class="badge badge-lab">${escHtml(d.lab)}</span></td>
+        <td class="qty-cell ${qClass}">${d.qty}</td>
+        <td class="cost-cell">${costStr}</td>
+        <td class="date-cell">${dateStr}</td>
+        <td>
+          <button onclick="deleteRow(${d.id})" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:15px;padding:2px 6px;border-radius:4px" title="Delete">×</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderPagination();
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredData.length / PAGE_SIZE);
+  const pag = document.getElementById('pagination');
+  const info = document.getElementById('page-info');
+  const start = (currentPage-1)*PAGE_SIZE+1;
+  const end = Math.min(currentPage*PAGE_SIZE, filteredData.length);
+  info.textContent = filteredData.length === 0 ? 'No results' :
+    `Showing ${start}–${end} of ${filteredData.length}`;
+
+  if (total <= 1) { pag.innerHTML = ''; return; }
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for (let i = 1; i <= total; i++) {
+    html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>›</button>`;
+  pag.innerHTML = html;
+}
+
+function goPage(p) {
+  const total = Math.ceil(filteredData.length / PAGE_SIZE);
+  if (p < 1 || p > total) return;
+  currentPage = p;
+  renderTable();
+}
+
+function sortBy(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else { sortKey = key; sortAsc = true; }
+  document.querySelectorAll('th').forEach(th => th.classList.remove('sorted'));
+  applyFilters();
+}
+
+function clearFilters() {
+  document.getElementById('search-input').value = '';
+  document.getElementById('filter-type').value  = '';
+  document.getElementById('filter-lab').value   = '';
+  activeChip = '';
+  buildFilters();
+  applyFilters();
+}
+
+function deleteRow(id) {
+  if (!confirm('Remove this component from the inventory?')) return;
+  allData = allData.filter(d => d.id !== id);
+  buildFilters();
+  applyFilters();
+  updateStats();
+  toast('Component removed');
+}
+
+function updateStats() {
+  const total = allData.length;
+  const qty   = allData.reduce((s, d) => s + d.qty, 0);
+  const labs  = new Set(allData.map(d => d.lab)).size;
+  const value = allData.reduce((s, d) => s + d.qty * (d.cost || 0), 0);
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-qty').textContent   = qty.toLocaleString('en-IN');
+  document.getElementById('stat-labs').textContent  = labs;
+  document.getElementById('stat-value').textContent = '₹' + value.toLocaleString('en-IN');
+
+  // Analytics mini cards
+  const byType = {};
+  allData.forEach(d => { byType[d.type] = (byType[d.type]||0) + d.qty; });
+  const topType = Object.entries(byType).sort((a,b)=>b[1]-a[1])[0];
+  if (topType) {
+    document.getElementById('a-top-type').textContent = topType[0];
+    document.getElementById('a-top-type-qty').textContent = topType[1] + ' units';
+  }
+
+  const byLab = {};
+  allData.forEach(d => { byLab[d.lab] = (byLab[d.lab]||0) + d.qty; });
+  const topLab = Object.entries(byLab).sort((a,b)=>b[1]-a[1])[0];
+  if (topLab) {
+    document.getElementById('a-top-lab').textContent = topLab[0].split('–')[0].trim();
+    document.getElementById('a-top-lab-qty').textContent = topLab[1] + ' units';
+  }
+
+  document.getElementById('a-low-stock').textContent = allData.filter(d => d.qty < 5).length;
+  const costs = allData.filter(d => d.cost > 0);
+  const avg = costs.length ? Math.round(costs.reduce((s,d)=>s+d.cost,0)/costs.length) : 0;
+  document.getElementById('a-avg-cost').textContent = '₹' + avg.toLocaleString('en-IN');
+}
+
+// ── MODAL ────────────────────────────────────────────────────────────────
+function openModal() {
+  document.getElementById('add-modal').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+function closeModal() {
+  document.getElementById('add-modal').classList.remove('open');
+  ['f-name','f-type','f-lab','f-qty','f-cost','f-date'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+}
+function addComponent() {
+  const name = document.getElementById('f-name').value.trim();
+  const type = document.getElementById('f-type').value.trim();
+  const lab  = document.getElementById('f-lab').value.trim();
+  const qty  = parseInt(document.getElementById('f-qty').value) || 0;
+  const cost = parseFloat(document.getElementById('f-cost').value) || 0;
+  const date = document.getElementById('f-date').value;
+
+  if (!name || !type || !lab) { toast('Please fill in Name, Type and Lab'); return; }
+
+  let dateStr = '—';
+  if (date) {
+    const d = new Date(date);
+    dateStr = `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+  }
+
+  allData.push({ id: nextId++, name, type, lab, qty, cost, date: dateStr });
+  buildFilters();
+  applyFilters();
+  updateStats();
+  closeModal();
+  toast('Component added ✓');
+}
+
+// ── UPLOAD ───────────────────────────────────────────────────────────────
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault(); zone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) parseFile(e.dataTransfer.files[0]);
+});
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (file) parseFile(file);
+}
+
+function parseFile(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(e.target.result, { type: 'binary' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      pendingUpload = rows.map((r, i) => {
+        const key = k => Object.keys(r).find(rk => rk.toLowerCase().trim() === k.toLowerCase());
+        return {
+          id: nextId + i,
+          name: String(r[key('name')||''] || '').trim(),
+          type: String(r[key('type')||''] || '').trim(),
+          lab:  String(r[key('lab') ||''] || '').trim(),
+          qty:  parseInt(r[key('qty') ||r[key('quantity')]||''] || 0) || 0,
+          cost: parseFloat(r[key('cost')||r[key('price')]||''] || 0) || 0,
+          date: String(r[key('date')||r[key('purchase date')]||''] || '—').trim(),
+        };
+      }).filter(d => d.name);
+      if (pendingUpload.length === 0) { toast('No valid rows found. Check column headers.'); return; }
+      document.getElementById('upload-count').textContent = pendingUpload.length + ' rows';
+      document.getElementById('upload-preview').style.display = 'block';
+      toast(`Parsed ${pendingUpload.length} rows — click Apply to load`);
+    } catch(err) {
+      toast('Could not parse file. Check format.');
+      console.error(err);
+    }
+  };
+  reader.readAsBinaryString(file);
+}
+
+function applyUploadedData() {
+  if (!pendingUpload) return;
+  allData = pendingUpload;
+  nextId = allData.length + 1;
+  pendingUpload = null;
+  document.getElementById('upload-preview').style.display = 'none';
+  document.getElementById('file-input').value = '';
+  buildFilters();
+  applyFilters();
+  updateStats();
+  switchTab('inventory', document.querySelector('.nav-tab'));
+  toast('Inventory updated from file ✓');
+}
+
+function cancelUpload() {
+  pendingUpload = null;
+  document.getElementById('upload-preview').style.display = 'none';
+  document.getElementById('file-input').value = '';
+}
+
+function downloadTemplate() {
+  const csv = 'name,type,lab,qty,cost,date\n' +
+    'Arduino Uno R3,Microcontroller,Lab 1 – Electronics,24,550,12/08/2023\n' +
+    'ESP32 Dev Board,Microcontroller,Lab 2 – Embedded,15,950,02/09/2023\n';
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'inventory-template.csv';
+  a.click();
+}
+
+// ── LOOKER STUDIO ─────────────────────────────────────────────────────────
+function saveLookerURL() {
+  const url = document.getElementById('looker-url-input').value.trim();
+  if (!url || !url.startsWith('http')) { toast('Please paste a valid URL starting with https://'); return; }
+  localStorage.setItem('looker_url', url);
+  loadLookerFrame(url);
+  toast('Looker Studio report saved & loaded ✓');
+}
+
+function clearLookerURL() {
+  localStorage.removeItem('looker_url');
+  document.getElementById('looker-url-input').value = '';
+  document.getElementById('looker-frame').style.display = 'none';
+  document.getElementById('looker-placeholder').style.display = 'flex';
+  document.getElementById('looker-status-badge').textContent = 'Not connected';
+  document.getElementById('looker-status-badge').style.background = 'var(--gray-200)';
+  document.getElementById('looker-status-badge').style.color = 'var(--text-muted)';
+  toast('Looker Studio disconnected');
+}
+
+function loadLookerFrame(url) {
+  const frame = document.getElementById('looker-frame');
+  const placeholder = document.getElementById('looker-placeholder');
+  const badge = document.getElementById('looker-status-badge');
+  frame.src = url;
+  frame.style.display = 'block';
+  placeholder.style.display = 'none';
+  badge.textContent = 'Connected';
+  badge.style.background = 'var(--success-bg)';
+  badge.style.color = 'var(--success)';
+}
+
+function reloadLooker() {
+  const frame = document.getElementById('looker-frame');
+  if (frame.src && frame.style.display !== 'none') {
+    frame.src = frame.src;
+    toast('Refreshing report…');
+  } else {
+    toast('No report connected yet');
+  }
+}
+
+function initLooker() {
+  const saved = localStorage.getItem('looker_url');
+  if (saved) {
+    document.getElementById('looker-url-input').value = saved;
+    loadLookerFrame(saved);
+  }
+}
+
+// ── GOOGLE SHEETS LIVE SYNC ───────────────────────────────────────────────
+function saveGSheetURL() {
+  const url = document.getElementById('gsheet-url-input').value.trim();
+  if (!url || !url.includes('docs.google.com')) {
+    toast('Please paste a valid Google Sheets published CSV URL');
+    return;
+  }
+  localStorage.setItem('gsheet_csv_url', url);
+  fetchGSheet(url);
+}
+
+function clearGSheetURL() {
+  localStorage.removeItem('gsheet_csv_url');
+  document.getElementById('gsheet-url-input').value = '';
+  document.getElementById('gsheet-sync-status').style.display = 'none';
+  document.getElementById('gsheet-status-badge').textContent = 'Not connected';
+  document.getElementById('gsheet-status-badge').style.background = 'var(--gray-200)';
+  document.getElementById('gsheet-status-badge').style.color = 'var(--text-muted)';
+  toast('Google Sheets disconnected');
+}
+
+function fetchGSheet(url) {
+  const badge = document.getElementById('gsheet-status-badge');
+  const syncStatus = document.getElementById('gsheet-sync-status');
+  badge.textContent = 'Syncing…';
+  badge.style.background = 'var(--warning-bg)';
+  badge.style.color = 'var(--warning)';
+
+  const proxies = [
+    'https://corsproxy.io/?' + encodeURIComponent(url),
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+    'https://thingproxy.freeboard.io/fetch/' + url,
+  ];
+
+  const tryProxy = (index) => {
+    if (index >= proxies.length) {
+      badge.textContent = 'Error';
+      badge.style.background = 'var(--danger-bg)';
+      badge.style.color = 'var(--danger)';
+      toast('All proxies failed. See instructions below for manual fix.');
+      document.getElementById('cors-help').style.display = 'block';
+      return;
+    }
+    fetch(proxies[index])
+      .then(r => { if (!r.ok) throw new Error('bad response'); return r.text(); })
+      .then(csv => processCSV(csv, url, badge, syncStatus))
+      .catch(() => tryProxy(index + 1));
+  };
+
+  tryProxy(0);
+}
+
+function processCSV(csv, url, badge, syncStatus) {
+  try {
+    const rows = parseCSV(csv);
+    if (rows.length < 2) throw new Error('No data rows found');
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    const getIdx = k => headers.indexOf(k);
+    const ni = getIdx('name'), ti = getIdx('type'), li = getIdx('lab');
+    const qi = getIdx('qty'), ci = getIdx('cost'), di = getIdx('date');
+    if (ni === -1 || ti === -1 || li === -1) throw new Error('Missing columns: name, type, lab');
+
+    const parsed = rows.slice(1).map((r, i) => ({
+      id: i + 1,
+      name: (r[ni] || '').trim(),
+      type: (r[ti] || '').trim(),
+      lab:  (r[li] || '').trim(),
+      qty:  parseInt(r[qi]) || 0,
+      cost: parseFloat(r[ci]) || 0,
+      date: (r[di] || '—').trim(),
+    })).filter(d => d.name);
+
+    if (parsed.length === 0) throw new Error('No valid rows found');
+
+    allData = parsed;
+    nextId = allData.length + 1;
+    buildFilters();
+    applyFilters();
+    updateStats();
+
+    badge.textContent = 'Connected · ' + parsed.length + ' rows';
+    badge.style.background = 'var(--success-bg)';
+    badge.style.color = 'var(--success)';
+    syncStatus.style.display = 'block';
+    syncStatus.textContent = '✓ Connected — ' + parsed.length + ' components loaded from Google Sheets';
+    toast('Google Sheets synced — ' + parsed.length + ' components loaded ✓');
+  } catch(err) {
+    badge.textContent = 'Error';
+    badge.style.background = 'var(--danger-bg)';
+    badge.style.color = 'var(--danger)';
+    toast('Parse error: ' + err.message);
+    console.error(err);
+  }
+}
+
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const row = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQ = !inQ; }
+      else if (ch === ',' && !inQ) { row.push(cur); cur = ''; }
+      else { cur += ch; }
+    }
+    row.push(cur);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function initGSheet() {
+  const saved = localStorage.getItem('gsheet_csv_url');
+  if (saved) {
+    document.getElementById('gsheet-url-input').value = saved;
+    fetchGSheet(saved);
+  }
+}
+
+// ── EXPORT ───────────────────────────────────────────────────────────────
+function exportCSV() {
+  const rows = [['Name','Type','Lab','Quantity','Unit Cost (₹)','Purchase Date']];
+  allData.forEach(d => rows.push([d.name, d.type, d.lab, d.qty, d.cost, d.date]));
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'lab-inventory-export.csv';
+  a.click();
+  toast('CSV exported');
+}
+
+// ── NAV TABS ─────────────────────────────────────────────────────────────
+function switchTab(id, el) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(id === 'inventory' ? 'invent' : id === 'analytics' ? 'analyt' : 'upload'))
+      t.classList.add('active');
+  });
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
