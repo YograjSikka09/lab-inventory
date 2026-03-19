@@ -1,0 +1,21 @@
+name,type,lab,qty,cost,date
+NodeMCU ESP8266,Microcontroller,Lab 1 – Electronics,30,420,01/06/2024
+PIR Motion Sensor,Sensor,Lab 1 – Electronics,18,95,15/06/2024
+Potentiometer 10K,Passive Component,Lab 1 – Electronics,100,12,20/03/2024
+LM317 Voltage Reg,Analog IC,Lab 1 – Electronics,40,22,20/03/2024
+Tactile Push Button,Passive Component,Lab 1 – Electronics,200,3,10/01/2024
+STM32 Blue Pill,Microcontroller,Lab 2 – Embedded,12,680,05/07/2024
+BMP280 Pressure Sensor,Sensor,Lab 2 – Embedded,10,310,22/07/2024
+MPU6050 Gyroscope,Sensor,Lab 2 – Embedded,8,260,22/07/2024
+4x4 Keypad Module,Input Device,Lab 2 – Embedded,15,130,18/04/2024
+I2C LCD 20x4,Display,Lab 2 – Embedded,9,340,18/04/2024
+NEMA 17 Stepper Motor,Actuator,Lab 3 – Robotics,6,850,12/08/2024
+A4988 Stepper Driver,Driver IC,Lab 3 – Robotics,6,290,12/08/2024
+HC-05 Bluetooth Module,Communication,Lab 3 – Robotics,10,490,30/05/2024
+Ultrasonic JSNS04,Sensor,Lab 3 – Robotics,14,210,30/05/2024
+Li-Ion 18650 Cell,Power,Lab 3 – Robotics,3,320,01/09/2024
+NE555 Timer IC,Analog IC,Lab 4 – Signal Processing,50,15,07/02/2024
+TL072 Op-Amp,Analog IC,Lab 4 – Signal Processing,35,32,07/02/2024
+Logic Analyzer Module,Instrument,Lab 4 – Signal Processing,4,"2,800",25/06/2024
+Signal Isolator Module,Instrument,Lab 4 – Signal Processing,2,"5,200",25/06/2024
+Ceramic Capacitor Kit,Passive Component,Lab 4 – Signal Processing,300,1,10/01/2024
